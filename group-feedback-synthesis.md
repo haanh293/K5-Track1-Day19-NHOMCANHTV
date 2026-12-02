@@ -1,34 +1,32 @@
-# Group Feedback Synthesis & Next Change — Nhóm `NHOMCANHTV`
+# Group Feedback Synthesis — Tổng Hợp 3 Phiên Kiểm Thử & Chốt Next Change
 
-> Tổng hợp khách quan từ 3 phiên kiểm thử độc lập ở Chặng 6:
-> - Phiên 1 (`A → B → C`): [`prototype-feedback-2A202603605.md`](./prototype-feedback-2A202603605.md)
-> - Phiên 2 (`B → C → A`): [`prototype-feedback-2A202603571.md`](./prototype-feedback-2A202603571.md)
-> - Phiên 3 (`C → A → B`): [`prototype-feedback-2A202603669.md`](./prototype-feedback-2A202603669.md)
+- **Nhóm:** `NHOMCANHTV` · **Case:** Case 1 — AI Tutor: Chấm nhanh bài nộp
+- **Nguồn dữ liệu thô:**
+  - Feedback 1 (`A → B → C`): [`prototype-feedback-2A202603605.md`](./prototype-feedback-2A202603605.md) *(Nguyễn Hà Anh → Thái `2A202603927`)*
+  - Feedback 2 (`B → C → A`): [`prototype-feedback-2A202603571.md`](./prototype-feedback-2A202603571.md) *(Lê Xuân Hạ → Trường `2A202603378`)*
+  - Feedback 3 (`C → A → B`): [`prototype-feedback-2A202603669.md`](./prototype-feedback-2A202603669.md) *(Phan Văn Cường → Dương `2A202603415`)*
 
-## 1. Bảng đối chiếu hành vi chéo 3 phiên *(Facts — chưa kết luận)*
+---
 
-| Trục quan sát | Thái (`2A202603927`) · `A→B→C` | Trường (`2A202603378`) · `B→C→A` | Dương (`2A202603415`) · `C→A→B` | Quy luật lặp lại (≥2 người) |
+## 1. Bảng Tổng Hợp Phản Hồi Toàn Đội (20 phút tổng hợp)
+
+| Nội dung đối chiếu | Feedback 1 *(Thái · `A→B→C`)* | Feedback 2 *(Trường · `B→C→A`)* | Feedback 3 *(Dương · `C→A→B`)* | Quy luật lặp lại (Pattern) hoặc Điểm đối lập |
 | :--- | :--- | :--- | :--- | :--- |
-| **Option A *(Không AI)*** | | | | |
-| **Option B *(Co-pilot theo yêu cầu)*** | | | | |
-| **Option C *(AI tự quét lúc nộp)*** | | | | |
-| **Phản ứng với cảnh báo bất định (Mục 2)** | | | | |
-| **Sử dụng Control & Recovery (Edit / Dismiss / Undo / Thoát)** | | | | |
-| **Đánh đổi được chấp nhận / bị từ chối** | | | | |
+| **First Action:** Điểm chạm đầu tiên | | | | |
+| **Major Breakdown:** Điểm tắc nghẽn lớn nhất | | | | |
+| **Control Taken:** Cách người dùng lấy lại quyền kiểm soát | | | | |
+| **Selected Option:** Phương án được chọn | Option `...` | Option `...` | Option `...` | |
+| **Key Trade-off:** Sự đánh đổi then chốt | | | | |
 
-## 2. Quy luật hành vi nổi bật (Patterns)
-1. **Pattern 1:** *(1 câu + dẫn chứng hành vi/quote từ ≥2 người)*
-2. **Pattern 2:** *(1 câu + dẫn chứng hành vi/quote từ ≥2 người)*
-3. **Điểm trái kỳ vọng / Bất ngờ:** *(ghi rõ hành vi khiến nhóm ngạc nhiên)*
+---
 
-## 3. Quyết định Next Change của nhóm *(Đúng 1 thay đổi sắc bén cho vòng tiếp theo)*
-> *"Với Hypothesis Problem này, nhóm đã thử nghiệm ba hướng giải quyết đối lập. Người dùng thực tế đã thao tác [hành vi A] và gặp trở ngại ở [điểm B], do đó ở vòng phát triển tiếp theo nhóm quyết định sẽ [Next Change cụ thể] để kiểm chứng xem [kỳ vọng cần đo ở vòng sau]."*
+## 2. Quyết định hành động tiếp theo của cả nhóm (GATE 5: Learning, Not Praise)
 
-- **Thay đổi cụ thể sẽ giữ lại / kết hợp / bỏ đi:** *(điền sau Chặng 6)*
-- **Vì sao chọn đúng 1 thay đổi này thay vì thay đổi khác:** *(bám thẳng vào bằng chứng hành vi ở Mục 1)*
+- **Đúng MỘT Next Change duy nhất nhóm thống nhất chốt cho vòng tiếp theo:**
+  > *(Gợi ý khung chuẩn khoa học: "Với Hypothesis Problem này, nhóm đã thử nghiệm ba hướng giải quyết đối lập. Người dùng thực tế đã thao tác [hành vi A] và gặp trở ngại ở [điểm B], do đó ở vòng phát triển tiếp theo nhóm quyết định sẽ [1 Next Change cụ thể]...")*
 
-## 4. Still Unproven *(Những điều vẫn chưa được chứng minh sau 3 phiên test)*
-> *Tuyệt đối không tuyên bố giải pháp đã được validated chỉ từ 3 phiên thử micro-prototype.*
-1. *(VD: Phản ứng trên bài lab thật do chính người dùng tự viết trong nhiều giờ có khác với bài mẫu fixture không?)*
-2. *(VD: Sự khác biệt giữa đánh giá sơ bộ của AI và điểm chấm thật của TA ngoài đời thực ảnh hưởng thế nào đến niềm tin dài hạn?)*
-3. *(Bổ sung từ thực tế 3 phiên test của nhóm)*
+- **Dữ kiện thực tế cụ thể từ 3 cuộc thử nghiệm dẫn dắt nhóm đến quyết định này:**
+  - *(Trích dẫn hành vi thực tế và exact quote từ ít nhất 2 phiên test trong bảng trên — KHÔNG chỉ đếm số phiếu kiểu "3 người chọn B")*
+
+- **Điều quan trọng vẫn CHƯA THỂ CHỨNG MINH ĐƯỢC (Still Unproven) sau 3 phiên test:**
+  - *(Ghi rõ ít nhất 2 ẩn số lớn vẫn chưa thể khẳng định chỉ từ 3 phiên thử micro-prototype — tuyệt đối KHÔNG tuyên bố đã validated hay sẵn sàng ra thị trường)*

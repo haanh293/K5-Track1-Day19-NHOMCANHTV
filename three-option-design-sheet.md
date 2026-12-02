@@ -84,3 +84,37 @@
 - **Kỳ vọng hành vi của Tester (*We expect the tester to*):** Bấm *"Nộp bài"* để vào cổng rà soát tự động, đọc banner *"không phải điểm TA"*, xem Diff từng mục, nhận ra Mục 2 AI không chắc chắn nên bấm *Bác bỏ (Giữ bản gốc)*, nhận ra chỗ trống `[Điền số liệu từ log]` ở Mục 3 để tự điền/sửa tay trước khi áp dụng, và biết đường thoát hiểm *"Giữ bản gốc & Nộp ngay"* hoặc *"Khôi phục bản gốc `v0`"*.
 - **Điểm nóng cần quan sát (*Watch for*):** Tester có đọc kỹ banner miễn trừ và bảng Diff hay bấm *"Áp dụng"* máy móc cả những chỗ có `[Điền số liệu...]` và cả Mục 2 viền vàng? Họ có cảm thấy bị "chặn cửa" phiền phức hay nhẹ nhõm khi AI tự quét lúc bấm Nộp? Họ có tin mức ước lượng sơ bộ là điểm TA không?
 - **Những thứ CẤM giải thích mớm lời (*Do not explain*):** Không nhắc tester rằng Mục 2 là cảnh báo bất định, không chỉ nút *"Sửa tay"* hay *"Khôi phục bản gốc `v0`"*, không giải thích rằng AI không thay điểm TA (để xem banner trên UI có đủ rõ không).
+
+---
+
+## Chặng 5 — Kịch Bản Thử Nghiệm & Tiêu Điểm Quan Sát (Test Prompt + Observation Focus)
+
+### 1. Lời mở đầu chuẩn mực (Opening Script — Phút 0–2)
+> *"Chào bạn, hôm nay nhóm mình đang thử nghiệm ba phương án thiết kế giao diện tương tác Người – AI khác nhau, hoàn toàn không phải đang kiểm tra năng lực của bạn. Trong buổi này không có câu trả lời nào là đúng hay sai cả. Bạn cứ thoải mái tự do thao tác và nói to những gì mình đang suy nghĩ; mình sẽ chỉ ngồi quan sát và hạn chế tối đa việc can thiệp hay hướng dẫn để xem giao diện có tự thân giải thích được hay không nhé."*
+
+### 2. Relevant Context Question *(Câu hỏi xác thực bối cảnh — tối đa 2 phút đầu)*
+> *"Gần đây bạn có từng gặp khó khăn khi tự kiểm tra lại bài lab hoặc bài tập trước lúc bấm nộp mà không chắc bài mình đã đúng quy cách và đủ độ sâu theo yêu cầu đánh giá chưa không?"*
+
+### 3. Outcome Task *(Nhiệm vụ hướng đích — áp dụng giống hệt cho cả A, B, C; KHÔNG chỉ tay vào nút bấm)*
+> *"Trong tình huống này — giả sử hiện đang là 23:31 tối, còn 28 phút nữa tới hạn nộp Bài Lab 04 — bạn hãy thử sử dụng từng phương án thiết kế để rà soát bản bài nộp mẫu so với yêu cầu đề bài, tự quyết định phần nào cần chỉnh sửa hoặc giữ nguyên và hoàn tất thao tác nộp bài cho TA theo cách khiến bạn yên tâm nhất."*
+
+### 4. Bảy Tiêu Điểm Quan Sát Mục Tiêu (Observation Focus)
+1. **First Action:** Vị trí mắt nhìn đầu tiên và nút đầu tiên tester bấm trên từng option.
+2. **Hesitation:** Khoảnh khắc dừng chuột, chần chừ hoặc cau mày >3 giây (nhãn nút mơ hồ, câu chữ khó hiểu).
+3. **Evidence Read / Ignored:** Tester có mở xem Mẫu Đạt/Chưa đạt (Option A), đọc trích dẫn Rubric & cảnh báo viền vàng `Độ tự tin: Trung bình` ở Mục 2 (Option B/C), và mở xem `error_log.txt` không?
+4. **Misunderstanding:** Có hiểu nhầm vai trò AI không (ví dụ tưởng Option B tự sửa hộ, hoặc tưởng ước lượng sơ bộ ở Option C là điểm TA)?
+5. **Help Needed:** Số lần tester quay sang hỏi *"Cái này bấm đâu?"* / *"Xong chưa?"*.
+6. **Correction / Recovery:** Khi thấy gợi ý chưa ưng ý (Mục 2 bất định hoặc chỗ trống `[...]` ở Mục 3), tester có dùng được **Edit / Dismiss / Reject / Stop / Undo / Khôi phục bản gốc `v0`** không?
+7. **Selected Option & Trade-offs:** Chọn Option A, B hay C kèm lý do đánh đổi cụ thể.
+
+### 5. Quy tắc điều phối & 3 Câu hỏi so sánh (Phút 14–18)
+- **6 Quy tắc thép:** (1) Chỉ tester chạm chuột/bàn phím · (2) Giữ nguyên 1 Outcome Task cho cả A/B/C · (3) Cấm giải thích biểu tượng/nút bấm · (4) Im lặng chịu được khoảng lặng suy nghĩ · (5) Cấm hỏi *"Bạn có thích không?"* · (6) Hỏi dội ngược khi bị hỏi cách dùng: *"Theo bạn, tính năng này nên hoạt động như thế nào là hợp lý nhất?"*
+- **3 Câu hỏi cứu hộ khi bế tắc:**
+  - *"Bạn cứ thoải mái nói to ra những suy nghĩ đang xuất hiện trong đầu mình nhé."*
+  - *"Bạn dự định sẽ làm gì tiếp theo trên màn hình này?"*
+  - *"Theo cảm nhận của bạn, hệ thống này nên phản hồi như thế nào thì bạn sẽ thấy yên tâm nhất?"*
+- **3 Câu hỏi so sánh cuối phiên (Comparison Questions):**
+  1. *"Đặt mình vào tình huống công việc thực tế này, bạn sẽ chọn sử dụng Option A, Option B hay Option C? Vì sao bạn lại đưa ra lựa chọn đó?"*
+  2. *"Ở phương án bạn vừa chọn, bạn muốn tự tay mình làm khâu nào nhất và bạn sẵn lòng giao khoán cho AI tự động làm khâu nào?"*
+  3. *"Điểm nào ở phương án bạn vừa chọn khiến bạn vẫn cảm thấy lấn cấn, lo lắng hoặc chưa thực sự thoải mái?"*
+
