@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bộ 3 Micro-prototype A/B/C — Nhóm NHOMCANHTV</title>
+  <link rel="stylesheet" href="./shared/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="course-pill">Khóa AI Thực Chiến · K5</span>
+      <span class="lab-title">Lab ngày 19 · Kiểm thử 3 Phương án Nộp bài Lab (A / B / C)</span>
+    </div>
+    <div class="topbar-right">
+      <span class="deadline-badge">⏱ 23:31 · Còn 28 phút tới deadline (23:59)</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h1 class="card-title">Bối cảnh thử nghiệm chung (70% Invariants)</h1>
+          <p class="card-subtitle">Cả ba phương án bên dưới dùng chung 1 bài lab mẫu, 1 đề bài, 1 bộ dữ liệu và cùng nhiệm vụ chốt nộp trước hạn — chỉ khác nhau ở cách phối hợp giữa Người và Hệ thống.</p>
+        </div>
+        <span class="badge badge-neutral">Nhóm NHOMCANHTV · Case 1</span>
+      </div>
+      <div class="banner banner-info" style="margin-bottom:0;">
+        <strong>Tình huống:</strong> Hiện là <strong>23:31 tối</strong> (còn 28 phút tới deadline 23:59). Bạn vừa làm xong phần lớn <strong>Bài Lab 04 — Phân tích lỗi mô hình &amp; Báo cáo kết quả</strong>. Hãy tự kiểm tra gói bài nộp mẫu theo yêu cầu đề bài, quyết định chỉnh sửa hay giữ nguyên và hoàn tất thao tác nộp bài qua từng phương án theo thứ tự bên dưới.
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Chọn thứ tự trải nghiệm luân phiên</h2>
+          <p class="card-subtitle">Mỗi phiên kiểm thử trải nghiệm trọn bộ 3 phương án theo một thứ tự khác nhau để tránh thiên lệch thứ tự.</p>
+        </div>
+      </div>
+      <div class="btn-row mb-12" id="orderSelector">
+        <button class="order-chip selected" data-order="A,B,C" onclick="setOrder(['A','B','C'], this)">Phiên 1: A → B → C</button>
+        <button class="order-chip" data-order="B,C,A" onclick="setOrder(['B','C','A'], this)">Phiên 2: B → C → A</button>
+        <button class="order-chip" data-order="C,A,B" onclick="setOrder(['C','A','B'], this)">Phiên 3: C → A → B</button>
+      </div>
+      <div class="option-grid" id="optionCards"></div>
+    </section>
+
+    <!-- Prototype Annotation ẩn dành riêng cho Người điều phối (Chặng 4 Mục 4) -->
+    <section class="card">
+      <details>
+        <summary style="cursor:pointer; font-weight:700; color:#475569;">
+          🔒 Ghi chú kiểm thử ẩn dành riêng cho Người điều phối (Prototype Annotation — KHÔNG mở khi tester đang nhìn màn hình)
+        </summary>
+        <div class="mt-16">
+          <div class="criterion-card">
+            <div class="card-header" style="margin-bottom:6px;">
+              <strong>THÔNG TIN KIỂM THỬ: OPTION A (Self-Check Rubric &amp; Mẫu đối chiếu — Không AI)</strong>
+              <span class="badge badge-neutral">User-Led / No AI</span>
+            </div>
+            <p class="mt-8 mb-8"><strong>Kỳ vọng hành vi của Tester (We expect the tester to):</strong> Tự mở bảng kiểm tra, phát hiện cảnh báo đỏ ở <code>error_log.txt</code> và di chuyển vào <code>results/</code>, mở xem thẻ Mẫu Đạt / Chưa đạt ở Tiêu chí 3 &amp; 4 rồi tự gõ bổ sung vào bài trước khi nộp.</p>
+            <p class="mb-8"><strong>Điểm nóng cần quan sát (Watch for):</strong> Tester có thực sự đọc Mẫu Đạt/Chưa đạt hay tick bừa cho nhanh? Họ có mở <code>error_log.txt</code> lấy số liệu cho Mục 3 không? Có tỏ ra sốt ruột vì đồng hồ 28 phút không?</p>
+            <p style="margin:0;"><strong>CẤM giải thích mớm lời (Do not explain):</strong> Không chỉ chỗ bấm "Xem mẫu Đạt/Chưa đạt", không nhắc file <code>error_log.txt</code> đang sai thư mục, không bấm hộ nút "Di chuyển vào results/".</p>
+          </div>
+
+          <div class="criterion-card">
+            <div class="card-header" style="margin-bottom:6px;">
+              <strong>THÔNG TIN KIỂM THỬ: OPTION B (On-Demand Diagnostic Co-pilot — Human-in-the-Loop)</strong>
+              <span class="badge badge-primary">Co-pilot theo yêu cầu</span>
+            </div>
+            <p class="mt-8 mb-8"><strong>Kỳ vọng hành vi của Tester (We expect the tester to):</strong> Đọc chú thích giới hạn AI, chủ động bấm "Nhờ AI soi mục này" ở các tiêu chí phân vân, đọc đối chiếu rubric ↔ bài làm và câu hỏi gợi mở rồi tự sửa; nếu soi Mục 2 thì nhận ra badge vàng <code>Độ tự tin: Trung bình</code> và bấm Bỏ qua.</p>
+            <p class="mb-8"><strong>Điểm nóng cần quan sát (Watch for):</strong> Tester chọn bấm soi mục nào trước (có bỏ sót mục nào không)? Khi AI chỉ gợi mở chứ không viết hộ, họ có chịu tự gõ sửa không? Phản ứng thế nào với cảnh báo viền vàng ở Mục 2 và nút Stop / Fallback?</p>
+            <p style="margin:0;"><strong>CẤM giải thích mớm lời (Do not explain):</strong> Không giải thích vì sao AI không cho điểm, không nhắc bấm "Nhờ AI soi", không giải thích ý nghĩa badge <code>Độ tự tin: Trung bình</code>.</p>
+          </div>
+
+          <div class="criterion-card" style="margin-bottom:0;">
+            <div class="card-header" style="margin-bottom:6px;">
+              <strong>THÔNG TIN KIỂM THỬ: OPTION C (Pre-Submit Auto Review &amp; Quick-Fix Gate)</strong>
+              <span class="badge badge-warning">AI-Initiated with Review</span>
+            </div>
+            <p class="mt-8 mb-8"><strong>Kỳ vọng hành vi của Tester (We expect the tester to):</strong> Bấm "Nộp bài" để vào cổng rà soát tự động, đọc banner miễn trừ "không phải điểm TA", xem Diff từng mục, bác bỏ đề xuất bất định ở Mục 2, bấm Sửa tay để điền số liệu thật cho chỗ trống <code>[...]</code> ở Mục 3, và nhận ra các nút thoát hiểm/khôi phục bản gốc <code>v0</code>.</p>
+            <p class="mb-8"><strong>Điểm nóng cần quan sát (Watch for):</strong> Tester có bấm "Áp dụng" máy móc cả chỗ có <code>[điền số lỗi...]</code> và Mục 2 viền vàng không? Họ thấy bị "chặn cửa" phiền phức hay nhẹ nhõm? Họ có hiểu nhầm đánh giá sơ bộ là điểm TA không?</p>
+            <p style="margin:0;"><strong>CẤM giải thích mớm lời (Do not explain):</strong> Không nhắc Mục 2 là cảnh báo không chắc chắn, không chỉ nút "Sửa tay" hay "Khôi phục bản gốc v0", không giải thích hộ dòng miễn trừ điểm TA.</p>
+          </div>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <script>
+    const OPTIONS = {
+      A: {
+        code: "Option A",
+        title: "Bảng tự kiểm tra Rubric & Mẫu đối chiếu",
+        tag: "Không dùng AI suy luận",
+        badgeClass: "badge-neutral",
+        desc: "Tự đối chiếu bài làm theo 4 tiêu chí chuẩn của giảng viên, kèm ví dụ Mẫu Đạt / Chưa đạt và kiểm tra quy tắc tĩnh cho vị trí tệp.",
+        href: "./option-a.html"
+      },
+      B: {
+        code: "Option B",
+        title: "Trợ lý soi tiêu chí theo yêu cầu",
+        tag: "Cộng tác theo yêu cầu",
+        badgeClass: "badge-primary",
+        desc: "Chủ động chọn từng tiêu chí bạn phân vân để hệ thống đối chiếu với rubric, highlight căn cứ và gợi mở hướng tự sửa (không chấm điểm, không viết hộ).",
+        href: "./option-b.html"
+      },
+      C: {
+        code: "Option C",
+        title: "Cổng rà soát tự động & Gợi ý sửa lúc nộp",
+        tag: "Tự động rà soát khi bấm Nộp",
+        badgeClass: "badge-warning",
+        desc: "Tự động quét toàn bài khi bấm Nộp bài, ước lượng sơ bộ theo rubric và đề xuất bản sửa nhanh (Diff) để bạn duyệt, sửa tay, bác bỏ hoặc giữ bản gốc nộp TA.",
+        href: "./option-c.html"
+      }
+    };
+
+    function setOrder(orderArr, clickedBtn) {
+      document.querySelectorAll(".order-chip").forEach((b) => b.classList.remove("selected"));
+      if (clickedBtn) clickedBtn.classList.add("selected");
+      const container = document.getElementById("optionCards");
+      container.innerHTML = orderArr
+        .map((key, idx) => {
+          const o = OPTIONS[key];
+          return `
+            <div class="criterion-card" style="margin-bottom:0; display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <div class="card-header" style="margin-bottom:8px;">
+                  <span class="badge badge-neutral">Bước ${idx + 1} · ${o.code}</span>
+                  <span class="badge ${o.badgeClass}">${o.tag}</span>
+                </div>
+                <h3 style="margin:6px 0; font-size:15.5px;">${o.title}</h3>
+                <p class="muted" style="margin:0 0 14px;">${o.desc}</p>
+              </div>
+              <div>
+                <a class="btn btn-primary" style="width:100%;" href="${o.href}">Mở ${o.code} →</a>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    setOrder(["A", "B", "C"], document.querySelector(".order-chip.selected"));
+  </script>
+</body>
+</html>

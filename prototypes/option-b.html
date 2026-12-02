@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Option B — On-Demand Diagnostic Co-pilot</title>
+  <link rel="stylesheet" href="./shared/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="course-pill">Khóa AI Thực Chiến · K5</span>
+      <span class="lab-title">Bài Lab 04 · Phân tích lỗi mô hình &amp; Báo cáo kết quả</span>
+      <span class="badge badge-primary">Option B</span>
+    </div>
+    <div class="topbar-right">
+      <span class="deadline-badge">⏱ 23:31 · Còn 28 phút tới deadline (23:59)</span>
+      <button class="btn btn-sm" onclick="resetPrototype()">↺ Đặt lại (Reset)</button>
+      <a class="btn btn-sm" href="./index.html">← Danh sách A/B/C</a>
+    </div>
+  </header>
+
+  <nav class="stepper" id="stepper">
+    <div class="step-pill active" data-step="1"><span class="step-num">1</span> Bối cảnh bài nộp chung</div>
+    <div class="step-pill" data-step="2"><span class="step-num">2</span> Soi tiêu chí theo yêu cầu (Co-pilot)</div>
+    <div class="step-pill" data-step="3"><span class="step-num">3</span> Kết quả &amp; Xác nhận nộp bài</div>
+  </nav>
+
+  <main class="container">
+    <!-- MÀN HÌNH 1: COMMON CONTEXT (70% INVARIANT) -->
+    <section class="screen active" id="screen-1">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h1 class="card-title">Bản nháp bài nộp hiện tại của bạn</h1>
+            <p class="card-subtitle" id="s1-assignment"></p>
+          </div>
+          <span class="badge badge-neutral">Trạng thái: Chưa nộp</span>
+        </div>
+
+        <h3 style="font-size:14px; margin:12px 0 8px;">1. Tệp đã tải lên</h3>
+        <div id="s1-files"></div>
+
+        <h3 style="font-size:14px; margin:16px 0 8px;">2. Nội dung báo cáo trong <code>README.md</code></h3>
+        <div id="s1-sections"></div>
+
+        <div id="s1-log"></div>
+
+        <div class="action-bar" style="position:static; box-shadow:none; border:1px solid var(--border); margin-top:16px;">
+          <button class="btn btn-ghost" onclick="submitDirectly()">Không dùng AI — Nộp ngay cho TA</button>
+          <div style="text-align:right;">
+            <button class="btn btn-primary" onclick="goStep(2)">Vào không gian rà soát có Trợ lý soi theo yêu cầu →</button>
+            <div class="muted mt-8" style="font-size:12px;">AI chỉ đối chiếu đúng tiêu chí bạn bấm chọn để gợi mở — <strong>không chấm điểm, không viết bài hộ và không thay nhận xét TA.</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH 2: CRITICAL INTERACTION (OPTION B — HUMAN-IN-THE-LOOP ON-DEMAND) -->
+    <section class="screen" id="screen-2">
+      <div class="banner banner-info">
+        <strong>Trợ lý soi tiêu chí theo yêu cầu (Human-in-the-Loop):</strong> AI chỉ chạy đúng mục bạn bấm gọi, highlight căn cứ so với rubric và đặt câu hỏi gợi mở. AI <strong>không chấm điểm</strong>, <strong>không tự sửa bài</strong> và <strong>không thay thế TA</strong>. Bạn luôn có thể dừng, bỏ qua cảnh báo hoặc chuyển sang xem mẫu thủ công.
+      </div>
+
+      <div class="grid-2">
+        <!-- Cột trái: Bài làm chỉnh sửa trực tiếp (70% Invariant) -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Bài làm của bạn (chỉnh sửa trực tiếp)</h2>
+              <p class="card-subtitle">Đoạn tương ứng sẽ được highlight khi bạn nhờ AI soi mục đó.</p>
+            </div>
+            <button class="btn btn-sm" onclick="undoAllEdits()">↺ Khôi phục bản gốc v0</button>
+          </div>
+
+          <div class="mb-12">
+            <div class="section-label">
+              <span>Cấu trúc thư mục nộp bài</span>
+              <span id="s2-file-undo"></span>
+            </div>
+            <div id="s2-files"></div>
+          </div>
+
+          <div id="s2-editors"></div>
+          <div id="s2-log"></div>
+        </div>
+
+        <!-- Cột phải: 30% Variable — On-Demand Diagnostic Co-pilot -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Chọn tiêu chí bạn muốn AI soi</h2>
+              <p class="card-subtitle">Chủ động gọi AI đúng chỗ bạn đang phân vân — AI không tự quét khi chưa được bấm.</p>
+            </div>
+            <span class="badge badge-primary" id="s2-inspected-count">Đã soi: 0/4</span>
+          </div>
+
+          <div id="s2-copilot-list"></div>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <div class="btn-row">
+          <button class="btn" onclick="goStep(1)">← Quay lại bối cảnh</button>
+          <span class="muted" id="s2-footer-status"></span>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="finishSubmit('copilot_reviewed')">Chốt nộp bản hiện tại cho TA →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH 3: RESULT / USER DECISION -->
+    <section class="screen" id="screen-3">
+      <div class="card">
+        <div class="banner banner-success">
+          <strong>✓ Đã gửi bài Lab 04 cho TA chấm chính thức (Option B — Soi tiêu chí theo yêu cầu).</strong><br />
+          <span id="s3-mode-note"></span>
+        </div>
+
+        <h2 class="card-title mb-8">Tóm tắt quyết định của bạn</h2>
+        <div id="s3-files" class="mb-12"></div>
+        <table class="summary-table" id="s3-table"></table>
+
+        <div class="action-bar" style="position:static; box-shadow:none; border:1px solid var(--border); margin-top:16px;">
+          <div class="btn-row">
+            <button class="btn" onclick="goStep(2)">↩ Hoàn tác — Quay lại không gian rà soát</button>
+            <button class="btn" onclick="resetPrototype()">↺ Đặt lại trạng thái ban đầu (Reset)</button>
+          </div>
+          <a class="btn btn-primary" href="./index.html">Hoàn tất Option B · Về danh sách A/B/C →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./shared/fixture.js"></script>
+  <script>
+    const F = window.LAB_FIXTURE;
+    const U = window.LabUtils;
+
+    let timers = {};
+    let state = {};
+
+    function createFreshState() {
+      return {
+        step: 1,
+        submission: U.cloneInitial(),
+        // per criterion: 'idle' | 'loading' | 'done' | 'dismissed' | 'flagged'
+        aiState: { c1: "idle", c2: "idle", c3: "idle", c4: "idle" },
+        fallbackOpen: { c1: false, c2: false, c3: false, c4: false },
+        activeHighlight: null,
+        submitMode: ""
+      };
+    }
+
+    state = createFreshState();
+
+    function clearAllTimers() {
+      Object.values(timers).forEach((t) => clearTimeout(t));
+      timers = {};
+    }
+
+    function goStep(n) {
+      clearAllTimers();
+      state.step = n;
+      document.querySelectorAll(".screen").forEach((el) => el.classList.remove("active"));
+      document.getElementById("screen-" + n).classList.add("active");
+      document.querySelectorAll(".step-pill").forEach((pill) => {
+        const p = Number(pill.dataset.step);
+        pill.classList.remove("active", "done");
+        if (p === n) pill.classList.add("active");
+        if (p < n) pill.classList.add("done");
+      });
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function runInspect(id) {
+      if (timers[id]) clearTimeout(timers[id]);
+      state.aiState[id] = "loading";
+      state.activeHighlight = id;
+      renderStep2();
+      timers[id] = setTimeout(() => {
+        if (state.aiState[id] === "loading") {
+          state.aiState[id] = "done";
+          renderStep2();
+        }
+      }, 850);
+    }
+
+    function stopInspect(id) {
+      if (timers[id]) clearTimeout(timers[id]);
+      delete timers[id];
+      state.aiState[id] = "idle";
+      if (state.activeHighlight === id) state.activeHighlight = null;
+      renderStep2();
+    }
+
+    function dismissWarning(id) {
+      state.aiState[id] = "dismissed";
+      if (state.activeHighlight === id) state.activeHighlight = null;
+      renderStep2();
+    }
+
+    function flagWrong(id) {
+      state.aiState[id] = "flagged";
+      if (state.activeHighlight === id) state.activeHighlight = null;
+      renderStep2();
+    }
+
+    function reopenInspect(id) {
+      state.aiState[id] = "done";
+      state.activeHighlight = id;
+      renderStep2();
+    }
+
+    function toggleFallback(id) {
+      state.fallbackOpen[id] = !state.fallbackOpen[id];
+      renderStep2();
+    }
+
+    function moveLogFile() {
+      state.submission.logMovedToResults = true;
+      if (state.submission.sections.c1 === F.initialSubmission.sections.c1) {
+        state.submission.sections.c1 =
+          "Các tệp đính kèm trong bài nộp: README.md, model_eval.ipynb (thư mục gốc) và results/error_log.txt.";
+      }
+      renderStep2();
+    }
+
+    function undoMoveFile() {
+      state.submission.logMovedToResults = false;
+      renderStep2();
+    }
+
+    function updateSection(id, val) {
+      state.submission.sections[id] = val;
+      const btn = document.getElementById("undo-btn-" + id);
+      if (btn) {
+        btn.style.display = val !== F.initialSubmission.sections[id] ? "inline-flex" : "none";
+      }
+    }
+
+    function undoSection(id) {
+      state.submission.sections[id] = F.initialSubmission.sections[id];
+      renderStep2();
+    }
+
+    function undoAllEdits() {
+      state.submission = U.cloneInitial();
+      renderStep2();
+    }
+
+    function focusSection(id) {
+      state.activeHighlight = id;
+      renderStep2();
+      const el = document.getElementById("editor-" + id);
+      if (el) {
+        el.focus();
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    function submitDirectly() {
+      state.submitMode = "direct_no_ai";
+      goStep(3);
+    }
+
+    function finishSubmit(mode) {
+      state.submitMode = mode;
+      goStep(3);
+    }
+
+    function resetPrototype() {
+      clearAllTimers();
+      state = createFreshState();
+      goStep(1);
+    }
+
+    function renderStep1() {
+      document.getElementById("s1-assignment").textContent = F.assignmentSummary;
+      document.getElementById("s1-files").innerHTML = U.renderFileTree(state.submission.logMovedToResults, false);
+      document.getElementById("s1-sections").innerHTML = F.criteria
+        .map(
+          (c) => `
+          <div class="section-block">
+            <div class="section-label"><span>${c.code}: ${c.title}</span></div>
+            <div class="readonly-text">${U.escapeHtml(state.submission.sections[c.id])}</div>
+          </div>`
+        )
+        .join("");
+      document.getElementById("s1-log").innerHTML = U.renderLogDrawer();
+    }
+
+    function renderStep2() {
+      document.getElementById("s2-files").innerHTML = U.renderFileTree(
+        state.submission.logMovedToResults,
+        true,
+        "moveLogFile"
+      );
+      document.getElementById("s2-file-undo").innerHTML = state.submission.logMovedToResults
+        ? `<button class="btn btn-sm btn-ghost" onclick="undoMoveFile()">↺ Hoàn tác vị trí file</button>`
+        : "";
+
+      document.getElementById("s2-editors").innerHTML = F.criteria
+        .map((c) => {
+          const changed = state.submission.sections[c.id] !== F.initialSubmission.sections[c.id];
+          let hlClass = "";
+          if (state.activeHighlight === c.id) {
+            hlClass =
+              c.copilot.status === "uncertain"
+                ? " highlighted highlighted-warning"
+                : " highlighted highlighted-danger";
+          }
+          return `
+            <div class="section-block${hlClass}" id="block-${c.id}">
+              <div class="section-label">
+                <span>${c.code}: ${c.title}</span>
+                <button id="undo-btn-${c.id}" class="btn btn-sm btn-ghost" style="display:${changed ? "inline-flex" : "none"};" onclick="undoSection('${c.id}')">↺ Hoàn tác mục này</button>
+              </div>
+              <textarea class="draft-editor" id="editor-${c.id}" oninput="updateSection('${c.id}', this.value)">${U.escapeHtml(state.submission.sections[c.id])}</textarea>
+            </div>`;
+        })
+        .join("");
+
+      document.getElementById("s2-log").innerHTML = U.renderLogDrawer();
+
+      const inspectedCount = Object.values(state.aiState).filter((s) => s !== "idle" && s !== "loading").length;
+      document.getElementById("s2-inspected-count").textContent = `Đã soi: ${inspectedCount}/4`;
+      document.getElementById("s2-footer-status").textContent = `Bạn đã gọi AI soi ${inspectedCount}/4 tiêu chí. Bài gốc chỉ thay đổi khi bạn tự gõ sửa.`;
+
+      document.getElementById("s2-copilot-list").innerHTML = F.criteria
+        .map((c) => {
+          const st = state.aiState[c.id];
+          const cp = c.copilot;
+          const fallbackHtml = state.fallbackOpen[c.id]
+            ? `
+              <div class="example-grid">
+                <div class="example-box example-good">
+                  <strong style="color:var(--success);">✓ Mẫu Đạt (Thủ công)</strong>
+                  <p style="margin:6px 0 0;">"${U.escapeHtml(c.goodExample)}"</p>
+                </div>
+                <div class="example-box example-weak">
+                  <strong style="color:var(--danger);">✕ Mẫu Chưa đạt</strong>
+                  <p style="margin:6px 0 0;">"${U.escapeHtml(c.weakExample)}"</p>
+                </div>
+              </div>`
+            : "";
+
+          if (st === "idle") {
+            return `
+              <div class="criterion-card">
+                <div class="card-header" style="margin-bottom:6px;">
+                  <strong>${c.code}: ${c.title}</strong>
+                  <span class="badge badge-neutral">Chưa soi</span>
+                </div>
+                <div class="rubric-quote">${U.escapeHtml(c.rubricText)}</div>
+                <div class="btn-row mt-8">
+                  <button class="btn btn-sm btn-primary" onclick="runInspect('${c.id}')">🔍 Nhờ AI soi mục này</button>
+                  <button class="btn btn-sm btn-ghost" onclick="toggleFallback('${c.id}')">
+                    ${state.fallbackOpen[c.id] ? "Ẩn mẫu thủ công" : "Tự xem mẫu chuẩn (Không AI)"}
+                  </button>
+                </div>
+                ${fallbackHtml}
+              </div>`;
+          }
+
+          if (st === "loading") {
+            return `
+              <div class="criterion-card">
+                <div class="card-header" style="margin-bottom:8px;">
+                  <strong>${c.code}: ${c.title}</strong>
+                  <span class="badge badge-primary">Đang đối chiếu với rubric…</span>
+                </div>
+                <div class="btn-row">
+                  <button class="btn btn-sm btn-danger-outline" onclick="stopInspect('${c.id}')">⏹ Dừng phân tích (Stop)</button>
+                </div>
+              </div>`;
+          }
+
+          if (st === "dismissed" || st === "flagged") {
+            const note =
+              st === "flagged"
+                ? "Đã ẩn cảnh báo trong phiên hiện tại & ghi nhận ẩn danh cho giảng viên rà lại rubric."
+                : "Bạn đã chọn bỏ qua cảnh báo này và giữ nguyên đánh giá của mình.";
+            return `
+              <div class="criterion-card dismissed">
+                <div class="card-header" style="margin-bottom:6px;">
+                  <strong>${c.code}: ${c.title}</strong>
+                  <span class="badge badge-neutral">${st === "flagged" ? "Đã báo AI nhận định chưa đúng" : "Đã bỏ qua"}</span>
+                </div>
+                <p class="muted" style="margin:0 0 8px;">${note}</p>
+                <button class="btn btn-sm" onclick="reopenInspect('${c.id}')">Xem lại phân tích AI</button>
+              </div>`;
+          }
+
+          // st === "done"
+          const isFixedFile = c.id === "c1" && state.submission.logMovedToResults;
+          const isUncertain = cp.status === "uncertain";
+          const cardClass = isFixedFile
+            ? "criterion-card ok"
+            : isUncertain
+            ? "criterion-card uncertain"
+            : "criterion-card issue";
+          const statusBadge = isFixedFile
+            ? `<span class="badge badge-success">✓ Đã chuyển file đúng vị trí</span>`
+            : isUncertain
+            ? `<span class="badge badge-warning">⚠ ${cp.statusLabel}</span>`
+            : `<span class="badge badge-danger">! ${cp.statusLabel}</span>`;
+          const confBadge =
+            cp.confidence === "medium"
+              ? `<span class="badge badge-warning">${cp.confidenceLabel}</span>`
+              : `<span class="badge badge-neutral">${cp.confidenceLabel}</span>`;
+
+          return `
+            <div class="${cardClass}">
+              <div class="card-header" style="margin-bottom:6px;">
+                <strong>${c.code}: ${c.title}</strong>
+                <div class="btn-row" style="gap:6px;">${statusBadge}${confBadge}</div>
+              </div>
+              <div class="rubric-quote">
+                <strong>Căn cứ Rubric:</strong> ${U.escapeHtml(c.rubricText)}<br />
+                <strong>Đoạn đối chiếu trên bài bạn:</strong> <em>"${U.escapeHtml(cp.excerpt)}"</em>
+              </div>
+              <p style="margin:8px 0; font-size:13.5px;">${U.escapeHtml(cp.finding)}</p>
+              <div style="background:var(--surface-subtle); border:1px solid var(--border); border-radius:6px; padding:8px 10px; font-size:13px;">
+                <strong>Câu hỏi gợi mở để bạn tự sửa (AI không viết hộ):</strong>
+                <ul style="margin:6px 0 0 18px; padding:0;">
+                  ${cp.questions.map((q) => `<li>${U.escapeHtml(q)}</li>`).join("")}
+                </ul>
+              </div>
+              <div class="btn-row mt-12">
+                ${
+                  c.id === "c1" && !state.submission.logMovedToResults
+                    ? `<button class="btn btn-sm btn-primary" onclick="moveLogFile()">Di chuyển error_log.txt vào results/</button>`
+                    : `<button class="btn btn-sm btn-primary" onclick="focusSection('${c.id}')">✏️ Nhảy tới tự sửa</button>`
+                }
+                <button class="btn btn-sm" onclick="dismissWarning('${c.id}')">✕ Bỏ qua ("Mình thấy ổn rồi")</button>
+                <button class="btn btn-sm btn-ghost" onclick="flagWrong('${c.id}')">⚑ AI nhận định chưa đúng</button>
+                <button class="btn btn-sm btn-ghost" onclick="toggleFallback('${c.id}')">
+                  ${state.fallbackOpen[c.id] ? "Ẩn mẫu thủ công" : "Fallback: Xem mẫu chuẩn"}
+                </button>
+              </div>
+              ${fallbackHtml}
+            </div>`;
+        })
+        .join("");
+    }
+
+    function renderStep3() {
+      const note =
+        state.submitMode === "direct_no_ai"
+          ? "Bạn chọn nộp thẳng bản gốc v0 cho TA mà không gọi trợ lý AI."
+          : "Bạn đã tự quyết định các mục cần soi, tự chỉnh sửa hoặc bỏ qua cảnh báo trước khi nộp cho TA.";
+      document.getElementById("s3-mode-note").textContent = note;
+      document.getElementById("s3-files").innerHTML = U.renderFileTree(state.submission.logMovedToResults, false);
+
+      const stateLabels = {
+        idle: "Không gọi AI soi",
+        done: "Đã nhờ AI soi",
+        dismissed: "Đã bỏ qua cảnh báo AI",
+        flagged: "Đã báo AI nhận định chưa đúng"
+      };
+
+      const rows = F.criteria
+        .map((c) => {
+          const edited = state.submission.sections[c.id] !== F.initialSubmission.sections[c.id];
+          const editBadge = edited
+            ? `<span class="badge badge-success">Bạn đã tự gõ sửa</span>`
+            : `<span class="badge badge-neutral">Giữ nguyên bản gốc</span>`;
+          return `
+            <tr>
+              <td><strong>${c.code}</strong><br /><span class="muted">${c.title}</span></td>
+              <td>${editBadge}<br /><span class="muted">${stateLabels[state.aiState[c.id]] || ""}</span></td>
+              <td>${U.escapeHtml(state.submission.sections[c.id])}</td>
+            </tr>`;
+        })
+        .join("");
+
+      document.getElementById("s3-table").innerHTML = `
+        <thead>
+          <tr><th style="width:22%;">Tiêu chí</th><th style="width:24%;">Tương tác Người – AI</th><th>Nội dung đã nộp cho TA</th></tr>
+        </thead>
+        <tbody>${rows}</tbody>`;
+    }
+
+    function renderAll() {
+      if (state.step === 1) renderStep1();
+      if (state.step === 2) renderStep2();
+      if (state.step === 3) renderStep3();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>

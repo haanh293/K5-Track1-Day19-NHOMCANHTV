@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Option C — Pre-Submit Auto Review & Quick-Fix Gate</title>
+  <link rel="stylesheet" href="./shared/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="course-pill">Khóa AI Thực Chiến · K5</span>
+      <span class="lab-title">Bài Lab 04 · Phân tích lỗi mô hình &amp; Báo cáo kết quả</span>
+      <span class="badge badge-warning">Option C</span>
+    </div>
+    <div class="topbar-right">
+      <span class="deadline-badge">⏱ 23:31 · Còn 28 phút tới deadline (23:59)</span>
+      <button class="btn btn-sm" onclick="resetPrototype()">↺ Đặt lại (Reset)</button>
+      <a class="btn btn-sm" href="./index.html">← Danh sách A/B/C</a>
+    </div>
+  </header>
+
+  <nav class="stepper" id="stepper">
+    <div class="step-pill active" data-step="1"><span class="step-num">1</span> Bối cảnh bài nộp chung</div>
+    <div class="step-pill" data-step="2"><span class="step-num">2</span> Cổng rà soát tự động &amp; Duyệt đề xuất</div>
+    <div class="step-pill" data-step="3"><span class="step-num">3</span> Kết quả &amp; Xác nhận nộp bài</div>
+  </nav>
+
+  <main class="container">
+    <!-- MÀN HÌNH 1: COMMON CONTEXT (70% INVARIANT) -->
+    <section class="screen active" id="screen-1">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h1 class="card-title">Bản nháp bài nộp hiện tại của bạn</h1>
+            <p class="card-subtitle" id="s1-assignment"></p>
+          </div>
+          <span class="badge badge-neutral">Trạng thái: Chưa nộp</span>
+        </div>
+
+        <h3 style="font-size:14px; margin:12px 0 8px;">1. Tệp đã tải lên</h3>
+        <div id="s1-files"></div>
+
+        <h3 style="font-size:14px; margin:16px 0 8px;">2. Nội dung báo cáo trong <code>README.md</code></h3>
+        <div id="s1-sections"></div>
+
+        <div id="s1-log"></div>
+
+        <div class="action-bar" style="position:static; box-shadow:none; border:1px solid var(--border); margin-top:16px;">
+          <button class="btn btn-ghost" onclick="submitOriginalDirect()">Nộp thẳng bản gốc (Không qua rà soát AI)</button>
+          <div style="text-align:right;">
+            <button class="btn btn-primary" onclick="triggerSubmitGate()">Nộp bài →</button>
+            <div class="muted mt-8" style="font-size:12px;">Khi bấm Nộp bài, AI sẽ tự động rà soát sơ bộ toàn bài trước khi gửi TA — <strong>bài gốc v0 vẫn được giữ nguyên</strong> cho đến khi bạn xác nhận.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH 2: CRITICAL INTERACTION (OPTION C — AI-INITIATED AUTO REVIEW GATE) -->
+    <section class="screen" id="screen-2">
+      <!-- Trạng thái đang quét có nút Stop/Escape -->
+      <div class="card scan-overlay" id="s2-scanning" style="display:none;">
+        <div class="spinner"></div>
+        <h2 class="card-title">AI đang đối chiếu toàn bài với 4 tiêu chí Rubric…</h2>
+        <p class="muted mt-8 mb-12">Đang kiểm tra cấu trúc tệp và độ sâu nội dung. Bài gốc của bạn chưa bị thay đổi.</p>
+        <button class="btn btn-danger-outline" onclick="cancelScanAndSubmitRaw()">⏹ Bỏ qua rà soát AI &amp; Nộp bản gốc ngay cho TA</button>
+      </div>
+
+      <!-- Kết quả cổng rà soát tự động -->
+      <div id="s2-gate-content" style="display:none;">
+        <div class="banner banner-warning">
+          <strong>Đánh giá sơ bộ bởi AI — chỉ để tham khảo, KHÔNG phải điểm chính thức của TA.</strong><br />
+          Bài gốc <code>v0</code> của bạn vẫn được khóa lưu riêng. Không có đề xuất nào được áp dụng nếu bạn chưa bấm duyệt từng mục.
+        </div>
+
+        <div class="card" style="padding:14px 20px;">
+          <div class="card-header" style="margin-bottom:0;">
+            <div>
+              <strong>Ước lượng sơ bộ toàn bài:</strong>
+              <span class="badge badge-danger" style="margin-left:6px;">3 mục gợi ý sửa</span>
+              <span class="badge badge-warning" style="margin-left:4px;">1 mục AI chưa chắc chắn</span>
+              <span class="muted" style="margin-left:8px;">(Khoảng ước lượng tham khảo: chưa phải điểm chấm TA)</span>
+            </div>
+            <span class="badge badge-primary" id="s2-decision-count">Đã duyệt: 0/4</span>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Cột trái: Xem trước bản nộp chuẩn bị gửi TA -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Xem trước bản nộp sẽ gửi TA</h2>
+                <p class="card-subtitle">Cập nhật trực tiếp theo từng quyết định duyệt/sửa/bác bỏ của bạn bên phải.</p>
+              </div>
+              <button class="btn btn-sm" onclick="restoreAllOriginal()">↺ Khôi phục bản gốc v0</button>
+            </div>
+
+            <div class="mb-12" id="s2-preview-files"></div>
+            <div id="s2-preview-sections"></div>
+            <div id="s2-log"></div>
+          </div>
+
+          <!-- Cột phải: 30% Variable — Diff Proposals với Review từng mục (NO blind Accept All) -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Rà soát từng đề xuất của AI</h2>
+                <p class="card-subtitle">Xem đối chiếu Bản gốc ↔ Đề xuất rồi chọn <strong>Áp dụng</strong>, <strong>Sửa tay</strong> hoặc <strong>Bác bỏ</strong>.</p>
+              </div>
+            </div>
+            <div id="s2-proposals"></div>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <div class="btn-row">
+            <button class="btn" onclick="restoreAllOriginal()">↺ Khôi phục bản gốc v0</button>
+            <button class="btn btn-danger-outline" onclick="submitOriginalDirect()">Giữ nguyên bản gốc &amp; Nộp ngay cho TA</button>
+          </div>
+          <div class="btn-row">
+            <span class="muted" id="s2-footer-note"></span>
+            <button class="btn btn-primary" onclick="finishSubmitReviewed()">Chốt nộp bản hiện tại cho TA →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH 3: RESULT / USER DECISION -->
+    <section class="screen" id="screen-3">
+      <div class="card">
+        <div class="banner banner-success">
+          <strong>✓ Đã gửi bài Lab 04 cho TA chấm chính thức (Option C — Cổng rà soát tự động).</strong><br />
+          <span id="s3-mode-note"></span>
+        </div>
+
+        <h2 class="card-title mb-8">Đối chiếu bản đã nộp so với bản gốc <code>v0</code></h2>
+        <div id="s3-files" class="mb-12"></div>
+        <table class="summary-table" id="s3-table"></table>
+
+        <div class="action-bar" style="position:static; box-shadow:none; border:1px solid var(--border); margin-top:16px;">
+          <div class="btn-row">
+            <button class="btn" onclick="returnToGate()">↩ Hoàn tác — Quay lại cổng rà soát</button>
+            <button class="btn" onclick="resetPrototype()">↺ Đặt lại trạng thái ban đầu (Reset)</button>
+          </div>
+          <a class="btn btn-primary" href="./index.html">Hoàn tất Option C · Về danh sách A/B/C →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./shared/fixture.js"></script>
+  <script>
+    const F = window.LAB_FIXTURE;
+    const U = window.LabUtils;
+
+    let scanTimer = null;
+    let state = {};
+
+    function createFreshState() {
+      const editDrafts = {};
+      F.criteria.forEach((c) => {
+        editDrafts[c.id] = c.autoReview.suggestedText;
+      });
+      return {
+        step: 1,
+        scanned: false,
+        submission: U.cloneInitial(),
+        // per criterion: 'pending' | 'accepted' | 'edited' | 'rejected' | 'flagged'
+        decisions: { c1: "pending", c2: "pending", c3: "pending", c4: "pending" },
+        editingId: null,
+        editDrafts,
+        submitMode: ""
+      };
+    }
+
+    state = createFreshState();
+
+    function goStep(n) {
+      if (scanTimer) {
+        clearTimeout(scanTimer);
+        scanTimer = null;
+      }
+      state.step = n;
+      document.querySelectorAll(".screen").forEach((el) => el.classList.remove("active"));
+      document.getElementById("screen-" + n).classList.add("active");
+      document.querySelectorAll(".step-pill").forEach((pill) => {
+        const p = Number(pill.dataset.step);
+        pill.classList.remove("active", "done");
+        if (p === n) pill.classList.add("active");
+        if (p < n) pill.classList.add("done");
+      });
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function triggerSubmitGate() {
+      goStep(2);
+      if (state.scanned) return;
+      document.getElementById("s2-scanning").style.display = "block";
+      document.getElementById("s2-gate-content").style.display = "none";
+      scanTimer = setTimeout(() => {
+        state.scanned = true;
+        document.getElementById("s2-scanning").style.display = "none";
+        document.getElementById("s2-gate-content").style.display = "block";
+        renderStep2();
+      }, 950);
+    }
+
+    function cancelScanAndSubmitRaw() {
+      if (scanTimer) {
+        clearTimeout(scanTimer);
+        scanTimer = null;
+      }
+      state.submission = U.cloneInitial();
+      state.submitMode = "cancelled_scan_raw";
+      goStep(3);
+    }
+
+    function submitOriginalDirect() {
+      state.submission = U.cloneInitial();
+      state.decisions = { c1: "rejected", c2: "rejected", c3: "rejected", c4: "rejected" };
+      state.submitMode = "kept_original_v0";
+      goStep(3);
+    }
+
+    function finishSubmitReviewed() {
+      state.submitMode = "reviewed_and_submitted";
+      goStep(3);
+    }
+
+    function returnToGate() {
+      state.scanned = true;
+      goStep(2);
+    }
+
+    function acceptProposal(id) {
+      const c = F.criteria.find((x) => x.id === id);
+      state.decisions[id] = "accepted";
+      state.submission.sections[id] = c.autoReview.suggestedText;
+      if (c.autoReview.isFileFix) state.submission.logMovedToResults = true;
+      state.editingId = null;
+      renderStep2();
+    }
+
+    function startEditProposal(id) {
+      state.editingId = id;
+      renderStep2();
+      const ta = document.getElementById("prop-editor-" + id);
+      if (ta) ta.focus();
+    }
+
+    function saveEditedProposal(id) {
+      const ta = document.getElementById("prop-editor-" + id);
+      const val = ta ? ta.value : state.editDrafts[id];
+      const c = F.criteria.find((x) => x.id === id);
+      state.editDrafts[id] = val;
+      state.submission.sections[id] = val;
+      if (c.autoReview.isFileFix) state.submission.logMovedToResults = true;
+      state.decisions[id] = "edited";
+      state.editingId = null;
+      renderStep2();
+    }
+
+    function cancelEditProposal() {
+      state.editingId = null;
+      renderStep2();
+    }
+
+    function rejectProposal(id) {
+      const c = F.criteria.find((x) => x.id === id);
+      state.decisions[id] = "rejected";
+      state.submission.sections[id] = F.initialSubmission.sections[id];
+      if (c.autoReview.isFileFix) state.submission.logMovedToResults = false;
+      state.editingId = null;
+      renderStep2();
+    }
+
+    function flagProposal(id) {
+      const c = F.criteria.find((x) => x.id === id);
+      state.decisions[id] = "flagged";
+      state.submission.sections[id] = F.initialSubmission.sections[id];
+      if (c.autoReview.isFileFix) state.submission.logMovedToResults = false;
+      state.editingId = null;
+      renderStep2();
+    }
+
+    function undoDecision(id) {
+      const c = F.criteria.find((x) => x.id === id);
+      state.decisions[id] = "pending";
+      state.submission.sections[id] = F.initialSubmission.sections[id];
+      if (c.autoReview.isFileFix) state.submission.logMovedToResults = false;
+      state.editingId = null;
+      renderStep2();
+    }
+
+    function restoreAllOriginal() {
+      state.submission = U.cloneInitial();
+      state.decisions = { c1: "pending", c2: "pending", c3: "pending", c4: "pending" };
+      state.editingId = null;
+      renderStep2();
+    }
+
+    function resetPrototype() {
+      if (scanTimer) clearTimeout(scanTimer);
+      state = createFreshState();
+      goStep(1);
+    }
+
+    function renderStep1() {
+      document.getElementById("s1-assignment").textContent = F.assignmentSummary;
+      document.getElementById("s1-files").innerHTML = U.renderFileTree(state.submission.logMovedToResults, false);
+      document.getElementById("s1-sections").innerHTML = F.criteria
+        .map(
+          (c) => `
+          <div class="section-block">
+            <div class="section-label"><span>${c.code}: ${c.title}</span></div>
+            <div class="readonly-text">${U.escapeHtml(state.submission.sections[c.id])}</div>
+          </div>`
+        )
+        .join("");
+      document.getElementById("s1-log").innerHTML = U.renderLogDrawer();
+    }
+
+    function renderStep2() {
+      if (!state.scanned) return;
+      document.getElementById("s2-scanning").style.display = "none";
+      document.getElementById("s2-gate-content").style.display = "block";
+
+      const reviewedCount = Object.values(state.decisions).filter((d) => d !== "pending").length;
+      const appliedCount = Object.values(state.decisions).filter((d) => d === "accepted" || d === "edited").length;
+      document.getElementById("s2-decision-count").textContent = `Đã duyệt: ${reviewedCount}/4`;
+      document.getElementById("s2-footer-note").textContent =
+        appliedCount > 0
+          ? `Đang áp dụng ${appliedCount} mục sửa (các mục khác giữ nguyên v0).`
+          : "Chưa áp dụng mục sửa nào — sẽ nộp nguyên bản gốc v0.";
+
+      document.getElementById("s2-preview-files").innerHTML = U.renderFileTree(
+        state.submission.logMovedToResults,
+        false
+      );
+
+      document.getElementById("s2-preview-sections").innerHTML = F.criteria
+        .map((c) => {
+          const dec = state.decisions[c.id];
+          const isModified = dec === "accepted" || dec === "edited";
+          const hasPlaceholder = state.submission.sections[c.id].includes("[");
+          const badge = isModified
+            ? `<span class="badge badge-success">${dec === "edited" ? "Đã sửa tay" : "Đã áp dụng đề xuất"}</span>`
+            : `<span class="badge badge-neutral">Bản gốc v0</span>`;
+          const placeholderWarn =
+            isModified && hasPlaceholder
+              ? `<div class="muted mt-8" style="color:var(--warning); font-size:12px;">⚠ Đoạn này vẫn còn chỗ trống <code>[...]</code> chưa điền số liệu thật từ log.</div>`
+              : "";
+          return `
+            <div class="section-block${isModified ? " highlighted" : ""}">
+              <div class="section-label"><span>${c.code}: ${c.title}</span>${badge}</div>
+              <div class="readonly-text">${U.escapeHtml(state.submission.sections[c.id])}</div>
+              ${placeholderWarn}
+            </div>`;
+        })
+        .join("");
+
+      document.getElementById("s2-log").innerHTML = U.renderLogDrawer();
+
+      document.getElementById("s2-proposals").innerHTML = F.criteria
+        .map((c) => {
+          const ar = c.autoReview;
+          const dec = state.decisions[c.id];
+          const isUncertain = ar.status === "uncertain";
+          const cardClass =
+            dec === "accepted" || dec === "edited"
+              ? "criterion-card ok"
+              : dec === "rejected" || dec === "flagged"
+              ? "criterion-card dismissed"
+              : isUncertain
+              ? "criterion-card uncertain"
+              : "criterion-card issue";
+
+          const confBadge =
+            ar.confidence === "medium"
+              ? `<span class="badge badge-warning">${ar.confidenceLabel}</span>`
+              : `<span class="badge badge-neutral">${ar.confidenceLabel}</span>`;
+          const statusBadge = isUncertain
+            ? `<span class="badge badge-warning">⚠ ${ar.statusLabel}</span>`
+            : `<span class="badge badge-danger">! ${ar.statusLabel}</span>`;
+
+          const editingBlock =
+            state.editingId === c.id
+              ? `
+                <div class="mt-8">
+                  <label class="muted" style="display:block; margin-bottom:4px;"><strong>Sửa tay trực tiếp trên đề xuất (điền số liệu thật của bạn):</strong></label>
+                  <textarea class="draft-editor" id="prop-editor-${c.id}" style="min-height:96px;" oninput="state.editDrafts['${c.id}'] = this.value">${U.escapeHtml(state.editDrafts[c.id])}</textarea>
+                  <div class="btn-row mt-8">
+                    <button class="btn btn-sm btn-success" onclick="saveEditedProposal('${c.id}')">✓ Lưu bản tự sửa &amp; Áp dụng</button>
+                    <button class="btn btn-sm" onclick="cancelEditProposal()">Hủy</button>
+                  </div>
+                </div>`
+              : `
+                <div class="diff-box">
+                  <div class="diff-old">
+                    <span class="diff-tag">− Bản gốc v0 của bạn</span>
+                    ${U.escapeHtml(F.initialSubmission.sections[c.id])}
+                  </div>
+                  <div class="diff-new">
+                    <span class="diff-tag">+ Đề xuất sửa nhanh (xem trước)</span>
+                    ${ar.isFileFix ? "<em>[Hành động tệp: Di chuyển error_log.txt vào results/]</em><br />" : ""}
+                    ${U.escapeHtml(ar.suggestedText)}
+                  </div>
+                </div>`;
+
+          const decisionNotice =
+            dec === "accepted"
+              ? `<div class="muted mb-8" style="color:var(--success); font-weight:600;">✓ Đã áp dụng đề xuất AI vào bản xem trước.</div>`
+              : dec === "edited"
+              ? `<div class="muted mb-8" style="color:var(--success); font-weight:600;">✓ Đã áp dụng bản bạn tự chỉnh sửa.</div>`
+              : dec === "rejected"
+              ? `<div class="muted mb-8">✕ Đã bác bỏ đề xuất — giữ nguyên bản gốc v0.</div>`
+              : dec === "flagged"
+              ? `<div class="muted mb-8">⚑ Đã giữ bản gốc v0 &amp; báo AI nhận định chưa đúng (ghi nhận ẩn danh).</div>`
+              : "";
+
+          const controls =
+            state.editingId === c.id
+              ? ""
+              : `
+                <div class="btn-row mt-8">
+                  <button class="btn btn-sm btn-primary" onclick="acceptProposal('${c.id}')">✓ Áp dụng đề xuất</button>
+                  <button class="btn btn-sm" onclick="startEditProposal('${c.id}')">✏️ Sửa tay đề xuất</button>
+                  <button class="btn btn-sm" onclick="rejectProposal('${c.id}')">✕ Bác bỏ (Giữ bản gốc)</button>
+                  ${
+                    dec !== "pending"
+                      ? `<button class="btn btn-sm btn-ghost" onclick="undoDecision('${c.id}')">↺ Hoàn tác</button>`
+                      : `<button class="btn btn-sm btn-ghost" onclick="flagProposal('${c.id}')">⚑ AI sai</button>`
+                  }
+                </div>`;
+
+          return `
+            <div class="${cardClass}">
+              <div class="card-header" style="margin-bottom:4px;">
+                <strong>${c.code}: ${c.title}</strong>
+                <div class="btn-row" style="gap:6px;">${statusBadge}${confBadge}</div>
+              </div>
+              <div class="rubric-quote"><strong>Căn cứ (${c.code}):</strong> ${U.escapeHtml(ar.reason)}</div>
+              ${editingBlock}
+              ${decisionNotice}
+              ${controls}
+            </div>`;
+        })
+        .join("");
+    }
+
+    function renderStep3() {
+      const modeText = {
+        cancelled_scan_raw: "Bạn đã dừng quét AI giữa chừng và nộp nguyên bản gốc v0 cho TA.",
+        kept_original_v0: "Bạn chọn giữ nguyên toàn bộ bản gốc v0 (không áp dụng đề xuất AI) để nộp cho TA.",
+        reviewed_and_submitted: "Bạn đã rà soát cổng đề xuất và chốt nộp bản bài làm theo lựa chọn của mình cho TA."
+      };
+      document.getElementById("s3-mode-note").textContent = modeText[state.submitMode] || "";
+      document.getElementById("s3-files").innerHTML = U.renderFileTree(state.submission.logMovedToResults, false);
+
+      const decLabels = {
+        pending: `<span class="badge badge-neutral">Chưa duyệt · Giữ v0</span>`,
+        accepted: `<span class="badge badge-primary">Áp dụng đề xuất AI</span>`,
+        edited: `<span class="badge badge-success">Sửa tay từ đề xuất</span>`,
+        rejected: `<span class="badge badge-neutral">Bác bỏ · Giữ v0</span>`,
+        flagged: `<span class="badge badge-warning">Báo AI sai · Giữ v0</span>`
+      };
+
+      const rows = F.criteria
+        .map((c) => {
+          const hasPlaceholder = state.submission.sections[c.id].includes("[");
+          const warn = hasPlaceholder
+            ? `<div class="muted mt-8" style="color:var(--danger); font-size:12px;">⚠ Còn chỗ trống <code>[...]</code> chưa điền số liệu thật.</div>`
+            : "";
+          return `
+            <tr>
+              <td><strong>${c.code}</strong><br /><span class="muted">${c.title}</span></td>
+              <td>${decLabels[state.decisions[c.id]]}</td>
+              <td>${U.escapeHtml(state.submission.sections[c.id])}${warn}</td>
+            </tr>`;
+        })
+        .join("");
+
+      document.getElementById("s3-table").innerHTML = `
+        <thead>
+          <tr><th style="width:22%;">Tiêu chí</th><th style="width:22%;">Quyết định của bạn</th><th>Nội dung đã nộp cho TA</th></tr>
+        </thead>
+        <tbody>${rows}</tbody>`;
+    }
+
+    function renderAll() {
+      if (state.step === 1) renderStep1();
+      if (state.step === 2) renderStep2();
+      if (state.step === 3) renderStep3();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>

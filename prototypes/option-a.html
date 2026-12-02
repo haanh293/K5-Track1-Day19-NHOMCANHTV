@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Option A — Self-Check Rubric & Mẫu đối chiếu</title>
+  <link rel="stylesheet" href="./shared/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="course-pill">Khóa AI Thực Chiến · K5</span>
+      <span class="lab-title">Bài Lab 04 · Phân tích lỗi mô hình &amp; Báo cáo kết quả</span>
+      <span class="badge badge-neutral">Option A</span>
+    </div>
+    <div class="topbar-right">
+      <span class="deadline-badge">⏱ 23:31 · Còn 28 phút tới deadline (23:59)</span>
+      <button class="btn btn-sm" onclick="resetPrototype()">↺ Đặt lại (Reset)</button>
+      <a class="btn btn-sm" href="./index.html">← Danh sách A/B/C</a>
+    </div>
+  </header>
+
+  <nav class="stepper" id="stepper">
+    <div class="step-pill active" data-step="1"><span class="step-num">1</span> Bối cảnh bài nộp chung</div>
+    <div class="step-pill" data-step="2"><span class="step-num">2</span> Tự kiểm tra theo Rubric &amp; Mẫu chuẩn</div>
+    <div class="step-pill" data-step="3"><span class="step-num">3</span> Kết quả &amp; Xác nhận nộp bài</div>
+  </nav>
+
+  <main class="container">
+    <!-- MÀN HÌNH 1: COMMON CONTEXT (70% INVARIANT) -->
+    <section class="screen active" id="screen-1">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h1 class="card-title">Bản nháp bài nộp hiện tại của bạn</h1>
+            <p class="card-subtitle" id="s1-assignment"></p>
+          </div>
+          <span class="badge badge-neutral">Trạng thái: Chưa nộp</span>
+        </div>
+
+        <h3 style="font-size:14px; margin:12px 0 8px;">1. Tệp đã tải lên</h3>
+        <div id="s1-files"></div>
+
+        <h3 style="font-size:14px; margin:16px 0 8px;">2. Nội dung báo cáo trong <code>README.md</code></h3>
+        <div id="s1-sections"></div>
+
+        <div id="s1-log"></div>
+
+        <div class="action-bar" style="position:static; box-shadow:none; border:1px solid var(--border); margin-top:16px;">
+          <button class="btn btn-ghost" onclick="submitDirectly()">Bỏ qua kiểm tra &amp; Nộp ngay cho TA</button>
+          <div style="text-align:right;">
+            <button class="btn btn-primary" onclick="goStep(2)">Mở Bảng tự kiểm tra theo Rubric (Không dùng AI) →</button>
+            <div class="muted mt-8" style="font-size:12px;">Đối chiếu trực tiếp bằng tiêu chí chính thức của giảng viên và ví dụ Mẫu Đạt / Chưa đạt.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH 2: CRITICAL INTERACTION (OPTION A — USER-LED / NO AI) -->
+    <section class="screen" id="screen-2">
+      <div class="banner banner-info">
+        <strong>Bảng tự kiểm tra theo Rubric chính thức của giảng viên — Không dùng AI chấm tự động.</strong><br />
+        Hệ thống chỉ kiểm tra quy tắc tĩnh về sự tồn tại &amp; vị trí tệp (<code>README.md</code>, <code>results/error_log.txt</code>) và <strong>không</strong> đọc hay chấm chất lượng nội dung chữ. Bạn tự đối chiếu với ví dụ mẫu để quyết định chỉnh sửa.
+      </div>
+
+      <div class="grid-2">
+        <!-- Cột trái: Bài làm chỉnh sửa trực tiếp (70% Invariant Workspace) -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Bài làm của bạn (chỉnh sửa trực tiếp)</h2>
+              <p class="card-subtitle">Mọi chỉnh sửa đều lưu ngay vào bản nháp; có nút Hoàn tác riêng cho từng mục.</p>
+            </div>
+            <button class="btn btn-sm" onclick="undoAllEdits()">↺ Hoàn tác về bản gốc v0</button>
+          </div>
+
+          <div class="mb-12">
+            <div class="section-label">
+              <span>Cấu trúc thư mục nộp bài</span>
+              <span id="s2-file-undo"></span>
+            </div>
+            <div id="s2-files"></div>
+          </div>
+
+          <div id="s2-editors"></div>
+          <div id="s2-log"></div>
+        </div>
+
+        <!-- Cột phải: 30% Variable — Self-Check Rubric + Good/Weak Examples -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Bảng tự đối chiếu Rubric (4 tiêu chí)</h2>
+              <p class="card-subtitle">Mở xem <strong>Mẫu Đạt / Chưa đạt</strong> ở từng mục để tự đánh giá trước khi chốt nộp.</p>
+            </div>
+            <span class="badge badge-neutral" id="s2-check-count">Đã tự xác nhận: 0/4</span>
+          </div>
+
+          <div id="s2-rubric-list"></div>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <div class="btn-row">
+          <button class="btn" onclick="goStep(1)">← Quay lại bối cảnh</button>
+          <span class="muted" id="s2-footer-status"></span>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" onclick="finishSubmit('bypassed_remaining')">Bỏ qua mục chưa tick &amp; Nộp ngay</button>
+          <button class="btn btn-primary" onclick="finishSubmit('completed_self_check')">Xác nhận &amp; Nộp bài cho TA →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH 3: RESULT / USER DECISION -->
+    <section class="screen" id="screen-3">
+      <div class="card">
+        <div class="banner banner-success">
+          <strong>✓ Đã gửi bài Lab 04 cho TA chấm chính thức (Option A — Tự kiểm tra theo Rubric).</strong><br />
+          <span id="s3-mode-note"></span>
+        </div>
+
+        <h2 class="card-title mb-8">Tóm tắt bản bài nộp cuối cùng</h2>
+        <div id="s3-files" class="mb-12"></div>
+        <table class="summary-table" id="s3-table"></table>
+
+        <div class="action-bar" style="position:static; box-shadow:none; border:1px solid var(--border); margin-top:16px;">
+          <div class="btn-row">
+            <button class="btn" onclick="goStep(2)">↩ Hoàn tác — Quay lại chỉnh bài</button>
+            <button class="btn" onclick="resetPrototype()">↺ Đặt lại trạng thái ban đầu (Reset)</button>
+          </div>
+          <a class="btn btn-primary" href="./index.html">Hoàn tất Option A · Về danh sách A/B/C →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./shared/fixture.js"></script>
+  <script>
+    const F = window.LAB_FIXTURE;
+    const U = window.LabUtils;
+
+    let state = {
+      step: 1,
+      submission: U.cloneInitial(),
+      checked: { c1: false, c2: false, c3: false, c4: false },
+      openExamples: { c1: false, c2: false, c3: false, c4: false },
+      submitMode: ""
+    };
+
+    function goStep(n) {
+      state.step = n;
+      document.querySelectorAll(".screen").forEach((el) => el.classList.remove("active"));
+      document.getElementById("screen-" + n).classList.add("active");
+      document.querySelectorAll(".step-pill").forEach((pill) => {
+        const p = Number(pill.dataset.step);
+        pill.classList.remove("active", "done");
+        if (p === n) pill.classList.add("active");
+        if (p < n) pill.classList.add("done");
+      });
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function moveLogFile() {
+      state.submission.logMovedToResults = true;
+      state.checked.c1 = true;
+      if (state.submission.sections.c1 === F.initialSubmission.sections.c1) {
+        state.submission.sections.c1 =
+          "Các tệp đính kèm trong bài nộp: README.md, model_eval.ipynb (thư mục gốc) và results/error_log.txt.";
+      }
+      renderStep2();
+    }
+
+    function undoMoveFile() {
+      state.submission.logMovedToResults = false;
+      state.checked.c1 = false;
+      renderStep2();
+    }
+
+    function updateSection(id, val) {
+      state.submission.sections[id] = val;
+      updateUndoButtonVisibility(id);
+    }
+
+    function undoSection(id) {
+      state.submission.sections[id] = F.initialSubmission.sections[id];
+      renderStep2();
+    }
+
+    function undoAllEdits() {
+      state.submission = U.cloneInitial();
+      state.checked = { c1: false, c2: false, c3: false, c4: false };
+      renderStep2();
+    }
+
+    function toggleCheck(id) {
+      state.checked[id] = !state.checked[id];
+      renderStep2();
+    }
+
+    function toggleExample(id) {
+      state.openExamples[id] = !state.openExamples[id];
+      renderStep2();
+    }
+
+    function focusSection(id) {
+      const el = document.getElementById("editor-" + id);
+      if (el) {
+        el.focus();
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    function submitDirectly() {
+      state.submitMode = "direct_skip";
+      goStep(3);
+    }
+
+    function finishSubmit(mode) {
+      state.submitMode = mode;
+      goStep(3);
+    }
+
+    function resetPrototype() {
+      state = {
+        step: 1,
+        submission: U.cloneInitial(),
+        checked: { c1: false, c2: false, c3: false, c4: false },
+        openExamples: { c1: false, c2: false, c3: false, c4: false },
+        submitMode: ""
+      };
+      goStep(1);
+    }
+
+    function updateUndoButtonVisibility(id) {
+      const btn = document.getElementById("undo-btn-" + id);
+      if (!btn) return;
+      const changed = state.submission.sections[id] !== F.initialSubmission.sections[id];
+      btn.style.display = changed ? "inline-flex" : "none";
+    }
+
+    function renderStep1() {
+      document.getElementById("s1-assignment").textContent = F.assignmentSummary;
+      document.getElementById("s1-files").innerHTML = U.renderFileTree(state.submission.logMovedToResults, false);
+      document.getElementById("s1-sections").innerHTML = F.criteria
+        .map(
+          (c) => `
+          <div class="section-block">
+            <div class="section-label"><span>${c.code}: ${c.title}</span></div>
+            <div class="readonly-text">${U.escapeHtml(state.submission.sections[c.id])}</div>
+          </div>`
+        )
+        .join("");
+      document.getElementById("s1-log").innerHTML = U.renderLogDrawer();
+    }
+
+    function renderStep2() {
+      document.getElementById("s2-files").innerHTML = U.renderFileTree(
+        state.submission.logMovedToResults,
+        true,
+        "moveLogFile"
+      );
+      document.getElementById("s2-file-undo").innerHTML = state.submission.logMovedToResults
+        ? `<button class="btn btn-sm btn-ghost" onclick="undoMoveFile()">↺ Hoàn tác vị trí file</button>`
+        : "";
+
+      document.getElementById("s2-editors").innerHTML = F.criteria
+        .map((c) => {
+          const changed = state.submission.sections[c.id] !== F.initialSubmission.sections[c.id];
+          return `
+            <div class="section-block" id="block-${c.id}">
+              <div class="section-label">
+                <span>${c.code}: ${c.title}</span>
+                <button id="undo-btn-${c.id}" class="btn btn-sm btn-ghost" style="display:${changed ? "inline-flex" : "none"};" onclick="undoSection('${c.id}')">↺ Hoàn tác mục này</button>
+              </div>
+              <textarea class="draft-editor" id="editor-${c.id}" oninput="updateSection('${c.id}', this.value)">${U.escapeHtml(state.submission.sections[c.id])}</textarea>
+            </div>`;
+        })
+        .join("");
+
+      document.getElementById("s2-log").innerHTML = U.renderLogDrawer();
+
+      const checkedCount = Object.values(state.checked).filter(Boolean).length;
+      document.getElementById("s2-check-count").textContent = `Đã tự xác nhận: ${checkedCount}/4`;
+      document.getElementById("s2-footer-status").textContent = `Bạn đã tự xác nhận ${checkedCount}/4 tiêu chí.`;
+
+      document.getElementById("s2-rubric-list").innerHTML = F.criteria
+        .map((c) => {
+          const isC1 = c.id === "c1";
+          const ruleBadge = isC1
+            ? state.submission.logMovedToResults
+              ? `<span class="badge badge-success">✓ Quy tắc tĩnh: Đạt</span>`
+              : `<span class="badge badge-danger">! Quy tắc tĩnh: Chưa đạt</span>`
+            : `<span class="badge badge-neutral">Tự đánh giá thủ công</span>`;
+
+          const cardClass = isC1
+            ? state.submission.logMovedToResults
+              ? "criterion-card ok"
+              : "criterion-card issue"
+            : state.checked[c.id]
+            ? "criterion-card ok"
+            : "criterion-card";
+
+          const exampleHtml = state.openExamples[c.id]
+            ? `
+              <div class="example-grid">
+                <div class="example-box example-good">
+                  <strong style="color:var(--success);">✓ Mẫu Đạt</strong>
+                  <p style="margin:6px 0;">"${U.escapeHtml(c.goodExample)}"</p>
+                  <div class="muted" style="font-size:12px;"><em>Lý do:</em> ${U.escapeHtml(c.whyGood)}</div>
+                </div>
+                <div class="example-box example-weak">
+                  <strong style="color:var(--danger);">✕ Mẫu Chưa đạt</strong>
+                  <p style="margin:6px 0;">"${U.escapeHtml(c.weakExample)}"</p>
+                  <div class="muted" style="font-size:12px;"><em>Lý do:</em> ${U.escapeHtml(c.whyWeak)}</div>
+                </div>
+              </div>`
+            : "";
+
+          return `
+            <div class="${cardClass}">
+              <div class="card-header" style="margin-bottom:4px;">
+                <strong>${c.code}: ${c.title}</strong>
+                ${ruleBadge}
+              </div>
+              <div class="rubric-quote"><strong>Yêu cầu Rubric:</strong> ${U.escapeHtml(c.rubricText)}</div>
+              <div class="btn-row mt-8">
+                <button class="btn btn-sm" onclick="toggleExample('${c.id}')">
+                  ${state.openExamples[c.id] ? "▾ Ẩn Mẫu Đạt / Chưa đạt" : "▸ Xem Mẫu Đạt / Chưa đạt"}
+                </button>
+                ${
+                  isC1 && !state.submission.logMovedToResults
+                    ? `<button class="btn btn-sm btn-primary" onclick="moveLogFile()">Di chuyển error_log.txt vào results/</button>`
+                    : `<button class="btn btn-sm btn-ghost" onclick="focusSection('${c.id}')">✏️ Nhảy tới sửa bài</button>`
+                }
+              </div>
+              ${exampleHtml}
+              <label style="display:flex; align-items:center; gap:8px; margin-top:10px; font-size:13px; cursor:pointer;">
+                <input type="checkbox" ${state.checked[c.id] ? "checked" : ""} onchange="toggleCheck('${c.id}')" />
+                <span>Tôi đã tự đối chiếu và xác nhận mục này</span>
+              </label>
+            </div>`;
+        })
+        .join("");
+    }
+
+    function renderStep3() {
+      const modeText = {
+        direct_skip: "Bạn chọn bỏ qua bảng kiểm tra và nộp thẳng bản gốc v0 cho TA.",
+        bypassed_remaining: "Bạn chọn bỏ qua các mục chưa tick và nộp bản hiện tại cho TA.",
+        completed_self_check: "Bạn đã hoàn tất bước tự đối chiếu bằng Rubric & Mẫu chuẩn trước khi nộp cho TA."
+      };
+      document.getElementById("s3-mode-note").textContent = modeText[state.submitMode] || "";
+      document.getElementById("s3-files").innerHTML = U.renderFileTree(state.submission.logMovedToResults, false);
+
+      const rows = F.criteria
+        .map((c) => {
+          const edited = state.submission.sections[c.id] !== F.initialSubmission.sections[c.id];
+          const status = edited
+            ? `<span class="badge badge-success">Bạn đã tự sửa</span>`
+            : `<span class="badge badge-neutral">Giữ nguyên bản gốc</span>`;
+          const tick = state.checked[c.id] ? "✓ Đã tự tick xác nhận" : "Chưa tick";
+          return `
+            <tr>
+              <td><strong>${c.code}</strong><br /><span class="muted">${c.title}</span></td>
+              <td>${status}<br /><span class="muted">${tick}</span></td>
+              <td>${U.escapeHtml(state.submission.sections[c.id])}</td>
+            </tr>`;
+        })
+        .join("");
+
+      document.getElementById("s3-table").innerHTML = `
+        <thead>
+          <tr><th style="width:22%;">Tiêu chí</th><th style="width:22%;">Thao tác của bạn</th><th>Nội dung đã nộp cho TA</th></tr>
+        </thead>
+        <tbody>${rows}</tbody>`;
+    }
+
+    function renderAll() {
+      if (state.step === 1) renderStep1();
+      if (state.step === 2) renderStep2();
+      if (state.step === 3) renderStep3();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
