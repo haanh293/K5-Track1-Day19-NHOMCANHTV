@@ -1,7 +1,7 @@
 # Prototype Feedback Note — Lê Xuân Hạ (`2A202603571`)
 
 - **Họ tên người phỏng vấn:** Lê Xuân Hạ (`2A202603571`)
-- **Tester / Bối cảnh:** Trường (`2A202603378` — người đã phỏng vấn ngày 17; bối cảnh gần nhất: _(điền câu trả lời Relevant Context Question)_)
+- **Tester / Bối cảnh:** Trường (`2A202603378` — người đã phỏng vấn ngày 17; prototype đặt trong bối cảnh còn 28 phút tới hạn nộp bài Lab 04.)
 - **Thứ tự trải nghiệm luân phiên:** `B → C → A` _(4 phút / Option · tổng phiên 20 phút)_
 
 ---

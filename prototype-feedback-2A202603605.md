@@ -1,7 +1,7 @@
 # Prototype Feedback Note — Nguyễn Hà Anh (`2A202603605`)
 
 - **Họ tên người phỏng vấn:** Nguyễn Hà Anh (`2A202603605`)
-- **Tester / Bối cảnh:** Thái (`2A202603927` — câu trả lời Relevant Context Question chưa được ghi lại; prototype đặt trong bối cảnh còn 28 phút tới hạn nộp bài Lab 04.)
+- **Tester / Bối cảnh:** Thái (`2A202603927` — Người được phỏng vấn ngày 17; prototype đặt trong bối cảnh còn 28 phút tới hạn nộp bài Lab 04.)
 - **Thứ tự trải nghiệm luân phiên:** `A → B → C` *(4 phút / Option · tổng phiên 20 phút)*
 
 ---
